@@ -1,0 +1,10 @@
+project: savantenvs/rmm
+target: fuzz-replay-log
+testsuite:
+  - https://$MAYHEM_DOMAIN/$MAYHEM_PROJECT/$MAYHEM_TARGET/testsuite.tar
+  - file://mayhem/fuzz-replay-log/testsuite
+
+cmds:
+  - cmd: /mayhem/fuzz_replay_log
+    libfuzzer: true
+    timeout: 5

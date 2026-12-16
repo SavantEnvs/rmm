@@ -1,0 +1,8 @@
+project: savantenvs/rmm
+target: fuzz-pool
+
+
+cmds:
+  - cmd: /mayhem/fuzz_pool
+    libfuzzer: true
+    timeout: 5

@@ -1,0 +1,8 @@
+project: savantenvs/rmm
+target: fuzz-adaptors
+
+
+cmds:
+  - cmd: /mayhem/fuzz_adaptors
+    libfuzzer: true
+    timeout: 5

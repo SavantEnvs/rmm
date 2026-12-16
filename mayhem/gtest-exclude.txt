@@ -1,0 +1,108 @@
+# Upstream cpp/tests cases that mayhem/test.sh EXCLUDES, one per line: <binary> <gtest name> <reason>.
+# The host has no GPU. mayhem/cuda_host_stub.cpp models one device with no device memory, so a test
+# that needs any of the following cannot pass here, whatever rmm's code does:
+#   device   allocates from cuda_memory_resource / the default device resource (cudaMalloc), or
+#            sizes a pool from cudaMemGetInfo; the stub returns cudaErrorNoDevice
+#   pinned   allocates pinned host memory (cudaHostAlloc); the stub returns cudaErrorNoDevice
+#   driver   needs the CUDA driver (libcuda.so.1 via CCCL's driver API) or cuda_async_memory_resource
+#            (CUDA memory pools), neither of which exists without a GPU
+#   death    expects the real runtime to abort when syncing a destroyed stream; the stub's streams are
+#            host tokens with no lifetime checks
+#   ptrattr  asserts the pointer is device-accessible via cudaPointerGetAttributes; the stub reports
+#            every pointer as unregistered pageable host memory
+# Every other test in the binaries test.sh runs must pass.
+ERROR_MACROS_TEST ErrorMacrosTest.ActualCudaOperations device
+ALIGNED_TEST AlignedTest.AlignRealPointer device
+ALIGNED_TEST AlignedTest.SmallAlignmentsBumpedTo256Bytes device
+ALIGNED_TEST AlignedTest/allocation_size.MultiThreaded/1 device
+CALLBACK_MR_TEST CallbackTest.ForwardsAllocationMetadata device
+CALLBACK_MR_TEST CallbackTest.LoggingTest device
+CUDA_STREAM_TEST CudaStreamDeathTest.TestSyncNoThrow death
+CUDA_STREAM_TEST CudaStreamPoolTest.ValidStreams device
+ADAPTOR_TEST AdaptorTest/0.AllocFree device
+ADAPTOR_TEST AdaptorTest/1.AllocFree device
+ADAPTOR_TEST AdaptorTest/2.AllocFree device
+LIMITING_TEST LimitingTest.UnderLimitDueToFrees device
+LIMITING_TEST LimitingTest.OverLimit device
+POLYMORPHIC_ALLOCATOR_TEST allocator_test.allocate_deallocate device
+STREAM_ADAPTOR_TEST allocator_test.allocate_deallocate device
+STATISTICS_TEST StatisticsTest.AllFreed device
+STATISTICS_TEST StatisticsTest.PeakAllocations device
+STATISTICS_TEST StatisticsTest.MultiTracking device
+STATISTICS_TEST StatisticsTest.NegativeInnerTracking device
+STATISTICS_TEST StatisticsTest.Nested device
+STATISTICS_TEST StatisticsTest/allocation_size.MultiThreaded/1 device
+RESOURCE_REF_CONVERSION_TEST ResourceRefConversion.HostDeviceToDeviceSync pinned
+RESOURCE_REF_CONVERSION_TEST ResourceRefConversion.HostDeviceToDeviceAsync pinned
+RESOURCE_REF_CONVERSION_TEST ResourceRefConversionAllocator.DirectAllocation pinned
+RESOURCE_REF_CONVERSION_TEST ResourceRefConversionAllocator.AllocatorCopy pinned
+RESOURCE_REF_CONVERSION_TEST ResourceRefConversionAllocator.VectorConstruction pinned
+RESOURCE_REF_CONVERSION_TEST ResourceRefConversionAllocator.VectorFromFunction pinned
+RESOURCE_REF_CONVERSION_TEST ResourceRefConversionAllocator.VectorMove pinned
+RESOURCE_REF_CONVERSION_TEST ForwardPropertyAdaptor.TypeEraseAsyncAdaptor device
+RESOURCE_REF_CONVERSION_TEST ForwardPropertyAdaptor.TypeEraseSyncAdaptor device
+SYSTEM_MR_REF_TEST SystemResourceAllocationTests/mr_ref_allocation_test.AllocateDefault/System ptrattr
+SYSTEM_MR_REF_TEST SystemResourceAllocationTests/mr_ref_allocation_test.AllocateDefaultStream/System ptrattr
+SYSTEM_MR_REF_TEST SystemResourceAllocationTests/mr_ref_allocation_test.AllocateOnStream/System ptrattr
+SYSTEM_MR_REF_TEST SystemResourceTests/mr_ref_test.SetCurrentDeviceResourceRef/System device
+POOL_MR_TEST PoolTest.AllocateNinetyPercent device
+POOL_MR_TEST PoolTest.TwoLargeBuffers device
+POOL_MR_TEST PoolTest.ForceGrowth device
+POOL_MR_TEST PoolTest.DeletedStream device
+POOL_MR_TEST PoolTest.InitialAndMaxPoolSizeEqual device
+POOL_MR_TEST PoolTest.AllocateMaxWithInitialPoolSize device
+POOL_MR_TEST PoolTest.AllocateMaximumDirectlyWithZeroInitialPoolSize device
+POOL_MR_TEST PoolTest.PartialUseBlockNotReclaimed device
+POOL_MR_TEST PoolTest.MissingReclaimCandidateDoesNotWaitForPendingWork device
+POOL_MR_TEST PoolTest.AllocateLargerThanMaxThrows device
+POOL_MR_TEST PoolTest.AllocateNearSizeMaxThrows device
+POOL_MR_TEST PoolTest.ReclaimAcrossStreams device
+POOL_MR_TEST PoolTest.ReclaimIsStreamOrderedOnSameStream driver
+POOL_MR_TEST PoolTest.ReclaimIsStreamOrderedWithMergedPerThreadDefaultStream driver
+POOL_MR_TEST PoolTest.ReclaimsToMaximumWithCudaAsyncUpstreamAcrossStreams driver
+POOL_MR_TEST PoolTest.UpstreamDoesntSupportMemInfo device
+POOL_MR_TEST PoolTest.CrossStreamStealAfterMergeWaitsForDonorStream device
+POOL_MR_TEST PoolMemoryResourceTest.GetUpstreamResource device
+POOL_MR_TEST PoolMemoryResourceTest.AllocateDeallocate device
+POOL_MR_TEST PoolMemoryResourceTest.SharedOwnership device
+POOL_MR_TEST PoolMemoryResourceTest.Equality device
+POOL_MR_TEST PoolMemoryResourceTest.PoolSize device
+PINNED_HOST_POOL_MR_TEST PinnedPoolTest.InitialAndMaxPoolSizeEqual pinned
+PINNED_HOST_POOL_MR_TEST PinnedPoolTest.ThrowOutOfMemory pinned
+TRACKING_TEST TrackingTest.AllFreed device
+TRACKING_TEST TrackingTest.AllocationsLeftWithStacks device
+TRACKING_TEST TrackingTest.AllocationsLeftWithoutStacks device
+TRACKING_TEST TrackingTest.MultiTracking device
+TRACKING_TEST TrackingTest.NegativeInnerTracking device
+TRACKING_TEST TrackingTest.UntrackedDeallocationDoesNotUnderflowAllocatedBytes device
+TRACKING_TEST TrackingTest.DeallocWrongBytes device
+TRACKING_TEST TrackingTest.LogOutstandingAllocations device
+TRACKING_TEST TrackingTest/allocation_size.MultiThreaded/1 device
+CCCL_ADAPTOR_TEST CcclAdaptorTest/0.AllocFree device
+CCCL_ADAPTOR_TEST CcclAdaptorTest/0.SharedOwnership device
+CCCL_ADAPTOR_TEST CcclAdaptorTest/1.Equality device
+CCCL_ADAPTOR_TEST CcclAdaptorTest/1.GetUpstreamResource device
+CCCL_ADAPTOR_TEST CcclAdaptorTest/1.AllocFree device
+CCCL_ADAPTOR_TEST CcclAdaptorTest/1.SharedOwnership device
+CCCL_ADAPTOR_TEST CcclAdaptorTest/2.AllocFree device
+CCCL_ADAPTOR_TEST CcclAdaptorTest/2.SharedOwnership device
+CCCL_ADAPTOR_TEST CcclAdaptorTest/3.Equality device
+CCCL_ADAPTOR_TEST CcclAdaptorTest/3.GetUpstreamResource device
+CCCL_ADAPTOR_TEST CcclAdaptorTest/3.AllocFree device
+CCCL_ADAPTOR_TEST CcclAdaptorTest/3.SharedOwnership device
+CCCL_ADAPTOR_TEST CcclAdaptorTest/4.AllocFree device
+CCCL_ADAPTOR_TEST CcclAdaptorTest/4.SharedOwnership device
+CCCL_ADAPTOR_TEST CcclAdaptorTest/5.AllocFree device
+CCCL_ADAPTOR_TEST CcclAdaptorTest/5.SharedOwnership device
+CCCL_ADAPTOR_TEST CcclAdaptorTest/6.AllocFree device
+CCCL_ADAPTOR_TEST CcclAdaptorTest/6.SharedOwnership device
+CCCL_ADAPTOR_TEST CcclAdaptorTest/7.AllocFree device
+CCCL_ADAPTOR_TEST CcclAdaptorTest/7.SharedOwnership device
+CCCL_ADAPTOR_TEST CcclAdaptorTest/8.AllocFree device
+CCCL_ADAPTOR_TEST CcclAdaptorTest/8.SharedOwnership device
+CCCL_ADAPTOR_TEST CcclAdaptorTest/9.AllocFree device
+CCCL_ADAPTOR_TEST CcclAdaptorTest/9.SharedOwnership device
+CCCL_ADAPTOR_TEST CcclAdaptorTest/10.AllocFree device
+CCCL_ADAPTOR_TEST CcclAdaptorTest/10.SharedOwnership device
+CCCL_ADAPTOR_TEST ArenaMRAdaptorTest.EqualityAndSharedOwnership device
+CCCL_ADAPTOR_TEST CallbackMRAdaptorTest.EqualityAndSharedOwnership device

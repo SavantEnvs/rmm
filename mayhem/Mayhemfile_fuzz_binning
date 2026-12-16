@@ -1,0 +1,8 @@
+project: savantenvs/rmm
+target: fuzz-binning
+
+
+cmds:
+  - cmd: /mayhem/fuzz_binning
+    libfuzzer: true
+    timeout: 5
